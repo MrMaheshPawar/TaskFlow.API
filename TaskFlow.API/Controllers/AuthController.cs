@@ -43,7 +43,7 @@ namespace TaskFlow.API.Controllers
             {
                 FullName = dto.FullName.Trim(),
                 Email = email,
-                Role = dto.Role == "Admin" ? "Admin" : "Employee"
+                Role = "Employee"
             };
 
             // 4. Plain password la Hash madhe convert kar

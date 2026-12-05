@@ -5,6 +5,7 @@ using System.Security.Claims;
 using TaskFlow.API.Data;
 using TaskFlow.API.DTOs;
 using TaskFlow.API.Models;
+using static TaskFlow.API.DTOs.RegisterDto;
 
 namespace TaskFlow.API.Controllers
 {
@@ -301,6 +302,33 @@ namespace TaskFlow.API.Controllers
                 .ToListAsync();
 
             return Ok(users);
+        }
+
+        // 8. PATCH: api/Tasks/users/3/role (Fakta Admin dusryacha Role badlu shakto)
+        [Authorize(Roles = "Admin")]
+        [HttpPatch("users/{id}/role")]
+        public async Task<IActionResult> UpdateUserRole(int id, UpdateUserRoleDto dto)
+        {
+            if (dto.Role != "Admin" && dto.Role != "Employee")
+            {
+                return BadRequest(new { message = "Role must be Admin or Employee." });
+            }
+
+            if (id == GetCurrentUserId())
+            {
+                return BadRequest(new { message = "You cannot change your own role." });
+            }
+
+            var user = await _context.Users.FindAsync(id);
+            if (user == null)
+            {
+                return NotFound(new { message = "User not found." });
+            }
+
+            user.Role = dto.Role;
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = $"{user.FullName} is now {user.Role}." });
         }
     }
 }

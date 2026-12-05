@@ -4,10 +4,13 @@ const pageSize = 5;
 let totalPages = 1;
 let currentTasks = [];
 let taskModal;
+let teamModal;
+let teamUsers = [];
 
 // Page load zalyavar check kar: user aadhi pasun logged-in aahe ka?
 document.addEventListener("DOMContentLoaded", () => {
     taskModal = new bootstrap.Modal(document.getElementById("taskModal"));
+    teamModal = new bootstrap.Modal(document.getElementById("teamModal"));
 
     document.getElementById("loginForm").addEventListener("submit", handleLogin);
     document.getElementById("registerForm").addEventListener("submit", handleRegister);
@@ -149,7 +152,7 @@ async function handleRegister(e) {
             fullName: document.getElementById("regFullName").value,
             email: document.getElementById("regEmail").value,
             password: document.getElementById("regPassword").value,
-            role: document.getElementById("regRole").value
+            
         };
         const data = await apiFetch("/Auth/register", {
             method: "POST",
@@ -191,6 +194,7 @@ async function showDashboard() {
 
     // Admin-only UI elements toggle
     document.getElementById("btnNewTask").classList.toggle("d-none", !isAdmin);
+    document.getElementById("btnManageTeam").classList.toggle("d-none", !isAdmin);
     document.getElementById("filterUserCol").classList.toggle("d-none", !isAdmin);
 
     if (isAdmin) {
@@ -204,6 +208,7 @@ async function showDashboard() {
 async function loadTeamUsers() {
     try {
         const users = await apiFetch("/Tasks/users");
+        teamUsers = users;
 
         const filterSelect = document.getElementById("filterUser");
         filterSelect.innerHTML = `<option value="">All Members</option>`;
@@ -421,6 +426,54 @@ async function deleteTask(taskId) {
         await apiFetch(`/Tasks/${taskId}`, { method: "DELETE" });
         showAlert("Task deleted successfully!");
         await loadTasks();
+    } catch (err) {
+        showAlert(err.message, "danger");
+    }
+}
+// ================= MANAGE TEAM ROLES (ADMIN) =================
+
+async function openTeamModal() {
+    await loadTeamUsers();
+    renderTeamTable();
+    teamModal.show();
+}
+
+function renderTeamTable() {
+    const currentUser = getUser();
+    const tbody = document.getElementById("teamTableBody");
+
+    tbody.innerHTML = teamUsers.map(u => {
+        const isSelf = u.id === currentUser.userId;
+        const nextRole = u.role === "Admin" ? "Employee" : "Admin";
+        const badgeClass = u.role === "Admin" ? "bg-warning text-dark" : "bg-info text-dark";
+
+        const actionBtn = isSelf
+            ? `<span class="text-muted small">You (Current Admin)</span>`
+            : `<button class="btn btn-sm ${u.role === "Admin" ? "btn-outline-secondary" : "btn-outline-success"}"
+                       onclick="changeUserRole(${u.id}, '${nextRole}')">
+                   Make ${nextRole}
+               </button>`;
+
+        return `
+            <tr>
+                <td class="fw-semibold">${escapeHtml(u.fullName)}</td>
+                <td>${escapeHtml(u.email)}</td>
+                <td><span class="badge ${badgeClass}">${escapeHtml(u.role)}</span></td>
+                <td class="text-end">${actionBtn}</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+async function changeUserRole(userId, newRole) {
+    try {
+        const res = await apiFetch(`/Tasks/users/${userId}/role`, {
+            method: "PATCH",
+            body: JSON.stringify({ role: newRole })
+        });
+        showAlert(res.message);
+        await loadTeamUsers();
+        renderTeamTable();
     } catch (err) {
         showAlert(err.message, "danger");
     }

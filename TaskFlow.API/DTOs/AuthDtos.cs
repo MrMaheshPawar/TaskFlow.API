@@ -17,6 +17,11 @@ namespace TaskFlow.API.DTOs
         public string Password { get; set; } = string.Empty;
 
         public string Role { get; set; } = "Employee"; // "Admin" or "Employee"
+        public class UpdateUserRoleDto
+        {
+            [Required]
+            public string Role { get; set; } = "Employee"; // "Admin" or "Employee"
+        }
     }
 
     public class LoginDto
@@ -36,5 +41,6 @@ namespace TaskFlow.API.DTOs
         public string FullName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string Role { get; set; } = string.Empty;
+
     }
 }
