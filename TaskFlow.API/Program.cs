@@ -5,6 +5,8 @@ using Microsoft.OpenApi.Models;
 using System.Text;
 using TaskFlow.API.Data;
 using TaskFlow.API.Services;
+using Microsoft.AspNetCore.Identity;
+using TaskFlow.API.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -67,20 +69,67 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline
-if (app.Environment.IsDevelopment())
+// Live server var automatic Tables + Default Admin/Employee tayar karnyasathi
+using (var scope = app.Services.CreateScope())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI(c =>
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+
+    if (!db.Users.Any())
     {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "TaskFlow API v1");
-        c.RoutePrefix = "swagger"; // Swagger aata /swagger var disel
-    });
+        var hasher = new PasswordHasher<User>();
+
+        var admin = new User
+        {
+            FullName = "Mahesh Pawar",
+            Email = "mahesh@taskflow.com",
+            Role = "Admin"
+        };
+        admin.PasswordHash = hasher.HashPassword(admin, "Password@123");
+
+        var employee = new User
+        {
+            FullName = "Rahul Sharma",
+            Email = "rahul@taskflow.com",
+            Role = "Employee"
+        };
+        employee.PasswordHash = hasher.HashPassword(employee, "Password@123");
+
+        db.Users.AddRange(admin, employee);
+        db.SaveChanges();
+
+        db.TaskItems.AddRange(
+            new TaskItem
+            {
+                Title = "Integrate JWT Authentication",
+                Description = "Setup Bearer token and role claims",
+                Priority = "High",
+                Status = "InProgress",
+                DueDate = DateTime.UtcNow.AddDays(5),
+                AssignedToUserId = admin.Id
+            },
+            new TaskItem
+            {
+                Title = "Design Employee Dashboard",
+                Description = "Create responsive Bootstrap 5 UI",
+                Priority = "Medium",
+                Status = "Pending",
+                DueDate = DateTime.UtcNow.AddDays(7),
+                AssignedToUserId = employee.Id
+            }
+        );
+        db.SaveChanges();
+    }
 }
 
-// app.UseHttpsRedirection();
+// Swagger local + live donhi thikani chalu rahil
+app.UseSwagger();
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "TaskFlow API v1");
+    c.RoutePrefix = "swagger";
+});
 
-// Frontend (wwwroot/index.html) serve karnyasathi
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
