@@ -74,13 +74,16 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(c =>
     {
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "TaskFlow API v1");
-        c.RoutePrefix = string.Empty;
+        c.RoutePrefix = "swagger"; // Swagger aata /swagger var disel
     });
 }
 
 // app.UseHttpsRedirection();
 
-// KRAM MAHATVACHA: Pahile Authentication (Kon aahe?), mag Authorization (Kay hakka aahet?)
+// Frontend (wwwroot/index.html) serve karnyasathi
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 

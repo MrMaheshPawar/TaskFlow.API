@@ -1,0 +1,273 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow — Role-Based Task & Team Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <!-- Alert / Notification Box -->
+    <div id="alertContainer" class="toast-box"></div>
+
+    <!-- ================= AUTH SECTION (LOGIN & REGISTER) ================= -->
+    <div id="authSection" class="container">
+        <div class="card shadow-sm auth-card">
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <h3 class="fw-bold text-primary mb-1">TaskFlow</h3>
+                    <p class="text-muted small mb-0">Role-Based Task &amp; Team Management</p>
+                </div>
+
+                <!-- Tabs -->
+                <ul class="nav nav-pills nav-fill mb-4" id="authTabs">
+                    <li class="nav-item">
+                        <button class="nav-link active" id="tabLogin" type="button" onclick="switchAuthTab('login')">Login</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" id="tabRegister" type="button" onclick="switchAuthTab('register')">Register</button>
+                    </li>
+                </ul>
+
+                <!-- Login Form -->
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email</label>
+                        <input type="email" id="loginEmail" class="form-control" placeholder="mahesh@taskflow.com" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Password</label>
+                        <input type="password" id="loginPassword" class="form-control" placeholder="Enter password" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">Sign In</button>
+                </form>
+
+                <!-- Register Form -->
+                <form id="registerForm" class="d-none">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name</label>
+                        <input type="text" id="regFullName" class="form-control" placeholder="Mahesh Pawar" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email</label>
+                        <input type="email" id="regEmail" class="form-control" placeholder="name@taskflow.com" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Password</label>
+                        <input type="password" id="regPassword" class="form-control" placeholder="Min 6 characters" minlength="6" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Role</label>
+                        <select id="regRole" class="form-select">
+                            <option value="Employee">Employee</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 fw-semibold">Create Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= DASHBOARD SECTION ================= -->
+    <div id="dashboardSection" class="d-none">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+            <div class="container">
+                <a class="navbar-brand fw-bold" href="#">TaskFlow</a>
+                <div class="d-flex align-items-center gap-3 text-white">
+                    <span id="navUserInfo" class="small"></span>
+                    <span id="navRoleBadge" class="badge bg-info text-dark"></span>
+                    <button class="btn btn-outline-light btn-sm" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container py-4">
+            <!-- Header + Admin Create Button -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <div>
+                    <h4 class="fw-bold mb-0">Task Dashboard</h4>
+                    <small class="text-muted" id="dashboardSubtitle">Track and manage tasks in real time</small>
+                </div>
+                <button id="btnNewTask" class="btn btn-primary fw-semibold d-none" onclick="openCreateModal()">
+                    + Create Task
+                </button>
+            </div>
+
+            <!-- 4 Live Stat Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card shadow-sm border-start border-4 border-dark">
+                        <div class="card-body">
+                            <div class="text-muted small">Total Tasks</div>
+                            <div class="stat-value" id="statTotal">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card shadow-sm border-start border-4 border-secondary">
+                        <div class="card-body">
+                            <div class="text-muted small">Pending</div>
+                            <div class="stat-value text-secondary" id="statPending">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card shadow-sm border-start border-4 border-primary">
+                        <div class="card-body">
+                            <div class="text-muted small">In Progress</div>
+                            <div class="stat-value text-primary" id="statInProgress">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card shadow-sm border-start border-4 border-success">
+                        <div class="card-body">
+                            <div class="text-muted small">Completed</div>
+                            <div class="stat-value text-success" id="statCompleted">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold mb-1">Search</label>
+                            <input type="text" id="filterSearch" class="form-control form-control-sm" placeholder="Search title or description..." />
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label small fw-semibold mb-1">Status</label>
+                            <select id="filterStatus" class="form-select form-select-sm">
+                                <option value="">All Status</option>
+                                <option value="Pending">Pending</option>
+                                <option value="InProgress">InProgress</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label small fw-semibold mb-1">Priority</label>
+                            <select id="filterPriority" class="form-select form-select-sm">
+                                <option value="">All Priority</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-none" id="filterUserCol">
+                            <label class="form-label small fw-semibold mb-1">Assigned To</label>
+                            <select id="filterUser" class="form-select form-select-sm">
+                                <option value="">All Members</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex gap-2">
+                            <button class="btn btn-dark btn-sm w-100" onclick="applyFilters()">Filter</button>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="resetFilters()">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Table -->
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Task</th>
+                                <th>Assigned To</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Due Date</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tasksTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">Loading tasks...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Footer -->
+                <div class="card-footer bg-white d-flex justify-content-between align-items-center py-3">
+                    <small class="text-muted" id="paginationInfo">Page 1 of 1</small>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-secondary" id="btnPrevPage" onclick="changePage(-1)">Previous</button>
+                        <button class="btn btn-outline-secondary" id="btnNextPage" onclick="changePage(1)">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CREATE / EDIT TASK MODAL (ADMIN) ================= -->
+    <div class="modal fade" id="taskModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="taskForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="taskModalTitle">Create Task</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="taskId" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Title</label>
+                            <input type="text" id="taskTitle" class="form-control" required maxlength="200" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea id="taskDescription" class="form-control" rows="3" maxlength="1000"></textarea>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Priority</label>
+                                <select id="taskPriority" class="form-select">
+                                    <option value="Low">Low</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Due Date</label>
+                                <input type="date" id="taskDueDate" class="form-control" required />
+                            </div>
+                        </div>
+
+                        <div class="mb-3 d-none" id="taskStatusGroup">
+                            <label class="form-label fw-semibold">Status</label>
+                            <select id="taskStatus" class="form-select">
+                                <option value="Pending">Pending</option>
+                                <option value="InProgress">InProgress</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold">Assign To</label>
+                            <select id="taskAssignedUser" class="form-select" required></select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary fw-semibold" id="btnSaveTask">Save Task</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
