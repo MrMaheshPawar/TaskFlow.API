@@ -3,6 +3,18 @@
 A full-stack Role-Based Task & Team Management application built with **.NET 9 Web API**, **Entity Framework Core (Code-First)**, **SQL Server**, **JWT Authentication**, and a responsive **Bootstrap 5 + JavaScript** dashboard.
 
 ---
+## Live Demo
+
+- **Live Application:** [https://taskflow-mahesh.runasp.net/](https://taskflow-mahesh.runasp.net/)
+- **Swagger API Docs:** [https://taskflow-mahesh.runasp.net/swagger](https://taskflow-mahesh.runasp.net/swagger)
+
+> *Note: Hosted on a free tier — initial load may take 5–10 seconds if the server is waking up.*
+
+### Demo Accounts
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `mahesh@taskflow.com` | `Password@123` |
+| **Employee** | `rahul@taskflow.com` | `Password@123` |
 
 ## Key Features
 
